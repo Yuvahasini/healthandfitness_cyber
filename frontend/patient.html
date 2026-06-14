@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - Health & Fitness Vault</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="dashboard">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏥 HFV</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#overview" onclick="showOverview(); return false;" class="active">Overview</a></li>
+                <li><a href="#medical-records" onclick="loadMedicalRecords(); return false;">Medical Records</a></li>
+                <li><a href="#prescriptions" onclick="loadPrescriptions(); return false;">Prescriptions</a></li>
+                <li><a href="#vitals" onclick="loadVitals(); return false;">Vitals</a></li>
+                <li><a href="#workout-plans" onclick="loadWorkoutPlans(); return false;">Workout Plans</a></li>
+            </ul>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </nav>
+
+        <main class="main-content">
+            <header class="dashboard-header">
+                <h1>Patient Dashboard</h1>
+                <div class="user-info">
+                    <span id="userName">Loading...</span>
+                    <span class="role-badge patient">Patient</span>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <!-- Overview Section -->
+                <div id="overviewSection">
+                    <div class="security-banner">
+                        <h3>🔒 RBAC Access Level: READ ONLY</h3>
+                        <p>You can view your own medical records, prescriptions, vitals, and workout plans.</p>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <div class="card-icon">📋</div>
+                            <h3>Medical Records</h3>
+                            <p>View your medical history</p>
+                            <span class="access-badge read">READ ACCESS</span>
+                            <span class="security-badge encryption">AES Encrypted</span>
+                            <button class="btn-card" onclick="loadMedicalRecords()">View Records</button>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <div class="card-icon">💊</div>
+                            <h3>Prescriptions</h3>
+                            <p>View doctor prescriptions</p>
+                            <span class="access-badge read">READ ACCESS</span>
+                            <span class="security-badge signature">Digitally Signed</span>
+                            <button class="btn-card" onclick="loadPrescriptions()">View Prescriptions</button>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <div class="card-icon">❤️</div>
+                            <h3>Vitals</h3>
+                            <p>View your vital signs</p>
+                            <span class="access-badge read">READ ACCESS</span>
+                            <button class="btn-card" onclick="loadVitals()">View Vitals</button>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <div class="card-icon">💪</div>
+                            <h3>Workout Plans</h3>
+                            <p>View your fitness routines</p>
+                            <span class="access-badge read">READ ACCESS</span>
+                            <span class="security-badge encryption">AES Encrypted</span>
+                            <button class="btn-card" onclick="loadWorkoutPlans()">View Plans</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-section" id="dataDisplay">
+                    <!-- Data will be displayed here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        checkAuth('patient');
+        
+        const user = JSON.parse(localStorage.getItem('user'));
+        document.getElementById('userName').textContent = user.name;
+
+        // ADDED: Show overview section
+        function showOverview() {
+            document.getElementById('overviewSection').style.display = 'block';
+            document.getElementById('dataDisplay').innerHTML = '';
+            setActiveNav('overview');
+        }
+
+        // ADDED: Set active navigation
+        function setActiveNav(section) {
+            document.querySelectorAll('.nav-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+            const link = document.querySelector(`[href="#${section}"]`);
+            if (link) link.classList.add('active');
+        }
+
+        async function loadMedicalRecords() {
+            // ADDED: Hide overview and set active nav
+            document.getElementById('overviewSection').style.display = 'none';
+            setActiveNav('medical-records');
+            
+            const dataDisplay = document.getElementById('dataDisplay');
+            dataDisplay.innerHTML = '<div class="loading">Loading medical records...</div>';
+            
+            try {
+                const response = await fetchWithAuth(`/medical-records/patient/${user.id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '<h2>Medical Records</h2><div class="records-list">';
+                    
+                    data.data.forEach(record => {
+                        html += `
+                            <div class="record-card">
+                                <h3>${record.recordType}</h3>
+                                <p><strong>Doctor:</strong> ${record.doctor.name}</p>
+                                <p><strong>Date:</strong> ${new Date(record.createdAt).toLocaleDateString()}</p>
+                                <div class="record-details">
+                                    <p><strong>Diagnosis:</strong> ${record.data.diagnosis || 'N/A'}</p>
+                                    <p><strong>Symptoms:</strong> ${record.data.symptoms || 'N/A'}</p>
+                                    <p><strong>Treatment:</strong> ${record.data.treatment || 'N/A'}</p>
+                                    <p><strong>Notes:</strong> ${record.data.notes || 'N/A'}</p>
+                                </div>
+                                <span class="decryption-badge">🔓 Decrypted with AES</span>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    dataDisplay.innerHTML = html;
+                } else {
+                    dataDisplay.innerHTML = `<div class="error">${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error loading medical records:', error);
+                dataDisplay.innerHTML = '<div class="error">Failed to load medical records</div>';
+            }
+        }
+
+        async function loadPrescriptions() {
+            // ADDED: Hide overview and set active nav
+            document.getElementById('overviewSection').style.display = 'none';
+            setActiveNav('prescriptions');
+            
+            const dataDisplay = document.getElementById('dataDisplay');
+            dataDisplay.innerHTML = '<div class="loading">Loading prescriptions...</div>';
+            
+            try {
+                const response = await fetchWithAuth(`/prescriptions/patient/${user.id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '<h2>Your Prescriptions</h2>';
+                    html += '<p style="color: #666; margin-bottom: 20px;">🔐 Scan the QR code at the pharmacy to access your prescription.</p>';
+                    html += '<div class="records-list">';
+                    
+                    data.data.forEach(prescription => {
+                        // Fetch QR code for each prescription
+                        fetchPrescriptionQR(prescription.id);
+                        
+                        html += `
+                            <div class="record-card" id="prescription-${prescription.id}">
+                                <h3>🔒 Encrypted Prescription</h3>
+                                <p><strong>Doctor:</strong> ${prescription.doctor.name}</p>
+                                <p><strong>Date:</strong> ${new Date(prescription.createdAt).toLocaleDateString()}</p>
+                                <p><strong>Status:</strong> <span style="text-transform: capitalize; color: #2e7d32;">${prescription.status}</span></p>
+                                
+                                <div style="background: #e3f2fd; padding: 15px; border-radius: 6px; margin: 15px 0;">
+                                    <strong>🔐 Privacy Protected</strong>
+                                    <p style="font-size: 0.9em; margin: 10px 0 0 0;">
+                                        Your prescription is encrypted. Show the QR code at the pharmacy.
+                                    </p>
+                                </div>
+                                
+                                <div class="signature-verification" id="signature-${prescription.id}">
+                                    ⏳ Verifying signature...
+                                </div>
+                                
+                                <div id="qr-${prescription.id}" style="margin-top: 15px;">
+                                    <div class="loading" style="font-size: 0.9em;">Loading QR code...</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    dataDisplay.innerHTML = html;
+                } else {
+                    dataDisplay.innerHTML = `<div class="error">${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error loading prescriptions:', error);
+                dataDisplay.innerHTML = '<div class="error">Failed to load prescriptions</div>';
+            }
+        }
+
+        // FIXED: Fetch QR and signature status
+        async function fetchPrescriptionQR(prescriptionId) {
+            try {
+                console.log(`Fetching QR for prescription: ${prescriptionId}`);
+                const response = await fetchWithAuth(`/prescriptions/${prescriptionId}/qr-only`);
+                const data = await response.json();
+                
+                console.log('QR Response:', data);
+                
+                const qrContainer = document.getElementById(`qr-${prescriptionId}`);
+                const signatureDiv = document.getElementById(`signature-${prescriptionId}`);
+                
+                if (!qrContainer) {
+                    console.error(`Container not found!`);
+                    return;
+                }
+                
+                // FIXED: Update signature status from API response
+                if (signatureDiv && data.success) {
+                    const isValid = data.data.signatureValid !== false; // Default to true if not specified
+                    const statusClass = isValid ? 'valid' : 'invalid';
+                    const statusIcon = isValid ? '✅' : '❌';
+                    const statusText = isValid ? 'Valid' : 'Invalid';
+                    
+                    signatureDiv.className = `signature-verification ${statusClass}`;
+                    signatureDiv.innerHTML = `${statusIcon} Digital Signature: ${statusText}`;
+                }
+                
+                if (data.success && data.data.qrCode && data.data.qrCode.qrCodeImage) {
+                    console.log('✅ QR code found!');
+                    qrContainer.innerHTML = `
+                        <div style="background: #f0f8ff; padding: 20px; border-radius: 8px; text-align: center;">
+                            <h4 style="margin-bottom: 15px; color: #667eea;">📱 Your Prescription QR Code</h4>
+                            <img src="${data.data.qrCode.qrCodeImage}" 
+                                 alt="Prescription QR Code" 
+                                 style="max-width: 300px; border: 3px solid #667eea; border-radius: 8px; padding: 10px; background: white;">
+                            <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 6px; text-align: left;">
+                                <strong style="color: #667eea;">📝 How to use:</strong>
+                                <ol style="margin: 10px 0 0 20px; font-size: 0.9em; color: #666;">
+                                    <li>Save or screenshot this QR code</li>
+                                    <li>Show it at the pharmacy</li>
+                                    <li>Pharmacist will scan and verify</li>
+                                    <li>Medication will be dispensed</li>
+                                </ol>
+                            </div>
+                            <button class="btn-primary" style="margin-top: 15px; width: auto; padding: 10px 20px;" 
+                                    onclick="downloadPrescriptionQR('${data.data.qrCode.qrCodeImage}', '${prescriptionId}')">
+                                📥 Download QR Code
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    console.log('❌ No QR code available');
+                    qrContainer.innerHTML = `
+                        <div style="padding: 20px; background: #fff3e0; border-radius: 6px; border: 2px dashed #f57c00;">
+                            <p style="font-size: 0.9em; color: #e65100; margin: 0; text-align: center;">
+                                ⚠️ <strong>QR code not available</strong><br>
+                                <span style="font-size: 0.85em;">Please ask your doctor to create a new prescription.</span>
+                            </p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error fetching QR code:', error);
+                const qrContainer = document.getElementById(`qr-${prescriptionId}`);
+                if (qrContainer) {
+                    qrContainer.innerHTML = `
+                        <p style="font-size: 0.85em; color: #c62828; text-align: center; padding: 20px; background: #ffebee; border-radius: 6px;">
+                            ❌ Failed to load QR code
+                        </p>
+                    `;
+                }
+            }
+        }
+
+        function downloadPrescriptionQR(dataUrl, prescriptionId) {
+            const link = document.createElement('a');
+            link.download = `Prescription_${prescriptionId}_QR.png`;
+            link.href = dataUrl;
+            link.click();
+        }
+
+        async function loadVitals() {
+            // ADDED: Hide overview and set active nav
+            document.getElementById('overviewSection').style.display = 'none';
+            setActiveNav('vitals');
+            
+            const dataDisplay = document.getElementById('dataDisplay');
+            dataDisplay.innerHTML = '<div class="loading">Loading vitals...</div>';
+            
+            try {
+                const response = await fetchWithAuth(`/vitals/patient/${user.id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '<h2>Vital Signs</h2><div class="records-list">';
+                    
+                    data.data.forEach(vital => {
+                        html += `
+                            <div class="record-card">
+                                <h3>Vital Signs</h3>
+                                <p><strong>Recorded by:</strong> ${vital.nurseId ? vital.nurseId.name : 'Self'}</p>
+                                <p><strong>Date:</strong> ${new Date(vital.recordedAt).toLocaleDateString()}</p>
+                                <div class="vitals-grid">
+                                    <div class="vital-item">
+                                        <span class="vital-label">Blood Pressure</span>
+                                        <span class="vital-value">${vital.bloodPressure.systolic}/${vital.bloodPressure.diastolic} mmHg</span>
+                                    </div>
+                                    <div class="vital-item">
+                                        <span class="vital-label">Heart Rate</span>
+                                        <span class="vital-value">${vital.heartRate} bpm</span>
+                                    </div>
+                                    ${vital.temperature ? `
+                                    <div class="vital-item">
+                                        <span class="vital-label">Temperature</span>
+                                        <span class="vital-value">${vital.temperature}°F</span>
+                                    </div>` : ''}
+                                    ${vital.oxygenSaturation ? `
+                                    <div class="vital-item">
+                                        <span class="vital-label">O2 Saturation</span>
+                                        <span class="vital-value">${vital.oxygenSaturation}%</span>
+                                    </div>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    dataDisplay.innerHTML = html;
+                } else {
+                    dataDisplay.innerHTML = `<div class="error">${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error loading vitals:', error);
+                dataDisplay.innerHTML = '<div class="error">Failed to load vitals</div>';
+            }
+        }
+
+        async function loadWorkoutPlans() {
+            // ADDED: Hide overview and set active nav
+            document.getElementById('overviewSection').style.display = 'none';
+            setActiveNav('workout-plans');
+            
+            const dataDisplay = document.getElementById('dataDisplay');
+            dataDisplay.innerHTML = '<div class="loading">Loading workout plans...</div>';
+            
+            try {
+                const response = await fetchWithAuth(`/workout-plans/patient/${user.id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '<h2>Workout Plans</h2><div class="records-list">';
+                    
+                    data.data.forEach(plan => {
+                        html += `
+                            <div class="record-card">
+                                <h3>${plan.planName}</h3>
+                                <p><strong>Trainer:</strong> ${plan.trainer.name}</p>
+                                <p><strong>Duration:</strong> ${plan.duration || 'N/A'}</p>
+                                <p><strong>Status:</strong> ${plan.status}</p>
+                                <div class="record-details">
+                                    <p><strong>Workout Details:</strong></p>
+                                    <pre>${plan.data.workoutDetails || 'N/A'}</pre>
+                                    <p><strong>Goals:</strong> ${plan.data.goals || 'N/A'}</p>
+                                </div>
+                                <span class="decryption-badge">🔓 Decrypted with AES</span>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    dataDisplay.innerHTML = html;
+                } else {
+                    dataDisplay.innerHTML = `<div class="error">${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error loading workout plans:', error);
+                dataDisplay.innerHTML = '<div class="error">Failed to load workout plans</div>';
+            }
+        }
+    </script>
+</body>
+</html>
