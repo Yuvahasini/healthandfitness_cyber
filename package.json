@@ -1,0 +1,32 @@
+{
+  "name": "health-fitness-vault",
+  "version": "1.0.0",
+  "description": "Secure Health & Fitness Vault - Cybersecurity Lab Project",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js"
+  },
+  "keywords": [
+    "cybersecurity",
+    "authentication",
+    "encryption",
+    "RBAC"
+  ],
+  "author": "Amrita Student",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "crypto": "^1.0.1",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^7.6.3",
+    "nodemailer": "^6.10.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
