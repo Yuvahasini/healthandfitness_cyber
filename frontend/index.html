@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health & Fitness Vault - Secure Healthcare System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .hero h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .hero p {
+            font-size: 1.2em;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 40px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .feature-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-card li {
+            padding: 8px 0;
+            color: var(--text-secondary);
+        }
+
+        .feature-card li:before {
+            content: "✓ ";
+            color: var(--success-color);
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn-large {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary-large {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        .btn-primary-large:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary-large {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-secondary-large:hover {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        .university-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 40px auto;
+            max-width: 800px;
+            color: white;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>🏥 Health & Fitness Vault</h1>
+            <p>Secure Healthcare Management System</p>
+            
+            <div class="university-info">
+                <strong>Cybersecurity Lab Project</strong><br>
+                Amrita Vishwa Vidyapeetham<br>
+                23CSE313 - Foundations of Cyber Security Lab
+            </div>
+
+            <div class="cta-buttons">
+                <a href="login.html" class="btn-large btn-primary-large">Login</a>
+                <a href="register.html" class="btn-large btn-secondary-large">Register</a>
+            </div>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>🔐 Authentication</h3>
+                <ul>
+                    <li>NIST SP 800-63-2 Compliant</li>
+                    <li>Single-Factor (Password)</li>
+                    <li>Multi-Factor (OTP)</li>
+                    <li>JWT Session Management</li>
+                    <li>bcrypt Password Hashing</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <h3>👥 Authorization (RBAC)</h3>
+                <ul>
+                    <li>Role-Based Access Control</li>
+                    <li>4 User Roles</li>
+                    <li>Access Control Matrix</li>
+                    <li>Granular Permissions</li>
+                    <li>Policy Enforcement</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <h3>🔒 Encryption</h3>
+                <ul>
+                    <li>RSA-2048 Key Exchange</li>
+                    <li>AES-256-CBC Encryption</li>
+                    <li>Hybrid Encryption</li>
+                    <li>Secure Key Storage</li>
+                    <li>End-to-End Security</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <h3>✍️ Digital Signatures</h3>
+                <ul>
+                    <li>SHA-256 Hashing</li>
+                    <li>RSA Signatures</li>
+                    <li>Prescription Authenticity</li>
+                    <li>Tamper Detection</li>
+                    <li>Non-Repudiation</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <h3>📊 User Roles</h3>
+                <ul>
+                    <li>Patient - View own data</li>
+                    <li>Doctor - Create records</li>
+                    <li>Nurse - Update vitals</li>
+                    <li>Trainer - Create plans</li>
+                    <li>Secure & Isolated</li>
+                </ul>
+            </div>
+
+            <div class="feature-card">
+                <h3>🛡️ Security Features</h3>
+                <ul>
+                    <li>Password Salt & Hashing</li>
+                    <li>Base64 Encoding</li>
+                    <li>Secure File Uploads</li>
+                    <li>Data Encryption at Rest</li>
+                    <li>HIPAA-like Protection</li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="max-width: 800px; margin: 40px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+            <h2 style="text-align: center; color: var(--primary-color); margin-bottom: 20px;">
+                All 7 Security Features Implemented
+            </h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: center;">
+                <div style="padding: 15px; background: #e3f2fd; border-radius: 8px;">
+                    <strong>1. Authentication</strong><br>
+                    <small>Single + Multi-Factor</small>
+                </div>
+                <div style="padding: 15px; background: #e8f5e9; border-radius: 8px;">
+                    <strong>2. Authorization</strong><br>
+                    <small>RBAC Matrix</small>
+                </div>
+                <div style="padding: 15px; background: #fff3e0; border-radius: 8px;">
+                    <strong>3. Key Exchange</strong><br>
+                    <small>RSA-2048</small>
+                </div>
+                <div style="padding: 15px; background: #fce4ec; border-radius: 8px;">
+                    <strong>4. Encryption</strong><br>
+                    <small>Hybrid RSA+AES</small>
+                </div>
+                <div style="padding: 15px; background: #f3e5f5; border-radius: 8px;">
+                    <strong>5. Hashing</strong><br>
+                    <small>bcrypt + salt</small>
+                </div>
+                <div style="padding: 15px; background: #e0f2f1; border-radius: 8px;">
+                    <strong>6. Digital Signature</strong><br>
+                    <small>SHA-256 + RSA</small>
+                </div>
+                <div style="padding: 15px; background: #fff9c4; border-radius: 8px; grid-column: 1 / -1;">
+                    <strong>7. Encoding</strong><br>
+                    <small>Base64 for Files</small>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; padding: 40px 20px; color: white;">
+            <p style="font-size: 0.9em; opacity: 0.8;">
+                Created for academic purposes - Amrita School of Computing<br>
+                Demonstrates enterprise-level security implementations
+            </p>
+        </div>
+    </div>
+</body>
+</html>
