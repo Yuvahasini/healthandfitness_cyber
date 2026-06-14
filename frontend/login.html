@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Health & Fitness Vault</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-card">
+            <div class="header">
+                <h1>🏥 Health & Fitness Vault</h1>
+                <p>Secure Healthcare Management System</p>
+                <div class="security-badge">🔒 NIST SP 800-63-2 Compliant</div>
+            </div>
+
+            <div class="auth-form">
+                <h2>Login</h2>
+                <p class="subtitle">Step 1: Single-Factor Authentication</p>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+                        <small class="security-info">🔐 Verified using bcrypt hash comparison</small>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+
+                <div class="auth-links">
+                    <p>Don't have an account? <a href="register.html">Register here</a></p>
+                </div>
+            </div>
+
+            <div class="security-info-box">
+                <h4>Security Features</h4>
+                <ul>
+                    <li>✓ Password hashing with bcrypt + salt</li>
+                    <li>✓ Multi-Factor Authentication (OTP)</li>
+                    <li>✓ JWT session management</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`Password verified! OTP sent to: ${data.data.email}\n\nDemo OTP: ${data.data._demoOTP}`);
+                    sessionStorage.setItem('tempUsername', username);
+                    window.location.href = 'otp.html';
+                } else {
+                    alert(`Login failed: ${data.message}`);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('Login failed. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html>
