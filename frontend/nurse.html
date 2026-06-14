@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nurse Dashboard - Health & Fitness Vault</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="dashboard">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏥 HFV</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#overview" class="nav-link active" data-section="overview">Overview</a></li>
+                <li><a href="#record-vitals" class="nav-link" data-section="record-vitals">Record Vitals</a></li>
+                <li><a href="#view-vitals" class="nav-link" data-section="view-vitals">View Vitals</a></li>
+                <li><a href="#medical-records" class="nav-link" data-section="medical-records">Medical Records</a></li>
+            </ul>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </nav>
+
+        <main class="main-content">
+            <header class="dashboard-header">
+                <h1>Nurse Dashboard</h1>
+                <div class="user-info">
+                    <span id="userName">Loading...</span>
+                    <span class="role-badge nurse">Nurse</span>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <div class="security-banner">
+                    <h3>🔒 RBAC Access Level: UPDATE Vitals, READ Medical Records</h3>
+                    <p>You can record and update patient vitals, and view medical records for patient care.</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-icon">📋</div>
+                        <h3>Medical Records</h3>
+                        <p>View patient medical history</p>
+                        <span class="access-badge read">READ ACCESS</span>
+                        <button class="btn-card" onclick="showMedicalRecordsView()">View Records</button>
+                    </div>
+
+                    <div class="dashboard-card" style="opacity: 0.4; cursor: not-allowed;">
+                        <div class="card-icon">💊</div>
+                        <h3>Prescriptions</h3>
+                        <p>No access to prescriptions</p>
+                        <span class="access-badge denied">ACCESS DENIED</span>
+                        <button class="btn-card" disabled>No Access</button>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-icon">❤️</div>
+                        <h3>Record Vitals</h3>
+                        <p>Record patient vital signs</p>
+                        <span class="access-badge write">UPDATE ACCESS</span>
+                        <button class="btn-card" onclick="showRecordVitals()">Record Vitals</button>
+                    </div>
+
+                    <div class="dashboard-card" style="opacity: 0.4; cursor: not-allowed;">
+                        <div class="card-icon">💪</div>
+                        <h3>Workout Plans</h3>
+                        <p>No access to fitness data</p>
+                        <span class="access-badge denied">ACCESS DENIED</span>
+                        <button class="btn-card" disabled>No Access</button>
+                    </div>
+                </div>
+
+                <!-- Record Vitals Form -->
+                <div class="data-section" id="recordVitalsSection" style="display: none;">
+                    <h2>Record Patient Vitals</h2>
+                    <div class="form-container">
+                        <form id="vitalsForm">
+                            <div class="form-group">
+                                <label for="patientId">Patient ID</label>
+                                <input type="text" id="patientId" required placeholder="Enter patient ID">
+                            </div>
+
+                            <h4 style="margin: 20px 0 10px;">Blood Pressure</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="form-group">
+                                    <label for="systolic">Systolic (mmHg)</label>
+                                    <input type="number" id="systolic" required placeholder="120">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="diastolic">Diastolic (mmHg)</label>
+                                    <input type="number" id="diastolic" required placeholder="80">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="heartRate">Heart Rate (BPM)</label>
+                                <input type="number" id="heartRate" required placeholder="72">
+                            </div>
+
+                            <h4 style="margin: 20px 0 10px;">Additional Vitals (Optional)</h4>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="form-group">
+                                    <label for="temperature">Temperature (°F)</label>
+                                    <input type="number" step="0.1" id="temperature" placeholder="98.6">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="respiratoryRate">Respiratory Rate (breaths/min)</label>
+                                    <input type="number" id="respiratoryRate" placeholder="16">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="form-group">
+                                    <label for="oxygenSaturation">Oxygen Saturation (%)</label>
+                                    <input type="number" id="oxygenSaturation" placeholder="98">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="weight">Weight (kg)</label>
+                                    <input type="number" step="0.1" id="weight" placeholder="70">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="notes">Notes</label>
+                                <textarea id="notes" rows="3" placeholder="Any additional observations or notes"></textarea>
+                            </div>
+
+                            <div class="security-info-box">
+                                <h4>📊 Vitals Recording</h4>
+                                <ul>
+                                    <li>✓ Vitals stored for patient monitoring</li>
+                                    <li>✓ Accessible to doctors and trainers</li>
+                                    <li>✓ Essential for patient care coordination</li>
+                                </ul>
+                            </div>
+
+                            <button type="submit" class="btn-primary">Record Vitals</button>
+                            <button type="button" class="btn-secondary" onclick="hideRecordVitals()">Cancel</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- View Section -->
+                <div class="data-section" id="dataDisplay">
+                    <!-- Data will be displayed here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        checkAuth('nurse');
+        
+        const user = JSON.parse(localStorage.getItem('user'));
+        document.getElementById('userName').textContent = user.name;
+
+        // Navigation functionality
+        function initNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Get the section from data attribute
+                    const section = this.getAttribute('data-section');
+                    
+                    // Handle navigation
+                    switch(section) {
+                        case 'overview':
+                            showOverview();
+                            break;
+                        case 'record-vitals':
+                            showRecordVitals();
+                            break;
+                        case 'view-vitals':
+                            showViewVitals();
+                            break;
+                        case 'medical-records':
+                            showMedicalRecordsView();
+                            break;
+                    }
+                });
+            });
+        }
+
+        function showOverview() {
+            document.getElementById('recordVitalsSection').style.display = 'none';
+            document.getElementById('dataDisplay').innerHTML = '';
+            document.querySelector('.dashboard-grid').style.display = 'grid';
+        }
+
+        function showRecordVitals() {
+            document.querySelector('.dashboard-grid').style.display = 'none';
+            document.getElementById('recordVitalsSection').style.display = 'block';
+            document.getElementById('dataDisplay').innerHTML = '';
+        }
+
+        function hideRecordVitals() {
+            document.getElementById('recordVitalsSection').style.display = 'none';
+            document.querySelector('.dashboard-grid').style.display = 'grid';
+        }
+
+        function showViewVitals() {
+            document.querySelector('.dashboard-grid').style.display = 'none';
+            document.getElementById('recordVitalsSection').style.display = 'none';
+            
+            const dataDisplay = document.getElementById('dataDisplay');
+            dataDisplay.innerHTML = `
+                <h2>View Patient Vitals</h2>
+                <div class="form-container">
+                    <div class="form-group">
+                        <label for="viewVitalsPatientId">Enter Patient ID</label>
+                        <input type="text" id="viewVitalsPatientId" placeholder="Patient ID">
+                        <button class="btn-primary" onclick="loadPatientVitalsForView()">Load Vitals</button>
+                    </div>
+                </div>
+                <div id="viewVitalsDisplay"></div>
+            `;
+        }
+
+        async function loadPatientVitalsForView() {
+            const patientId = document.getElementById('viewVitalsPatientId').value;
+            const vitalsDisplay = document.getElementById('viewVitalsDisplay');
+            
+            if (!patientId) {
+                alert('Please enter patient ID');
+                return;
+            }
+            
+            vitalsDisplay.innerHTML = '<div class="loading">Loading vitals...</div>';
+            
+            try {
+                const response = await fetchWithAuth(`/vitals/patient/${patientId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '<div class="records-list">';
+                    
+                    data.data.forEach(vital => {
+                        html += `
+                            <div class="record-card">
+                                <h3>Vital Signs Record</h3>
+                                <p><strong>Recorded:</strong> ${new Date(vital.recordedAt).toLocaleString()}</p>
+                                <p><strong>Recorded by:</strong> ${vital.nurseId ? vital.nurseId.name : 'Self-recorded'}</p>
+                                <div class="vitals-grid">
+                                    <div class="vital-item">
+                                        <span class="vital-label">Blood Pressure</span>
+                                        <span class="vital-value">${vital.bloodPressure.systolic}/${vital.bloodPressure.diastolic} mmHg</span>
+                                    </div>
+                                    <div class="vital-item">
+                                        <span class="vital-label">Heart Rate</span>
+                                        <span class="vital-value">${vital.heartRate} bpm</span>
+                                    </div>
+                                    ${vital.temperature ? `
+                                    <div class="vital-item">
+                                        <span class="vital-label">Temperature</span>
+                                        <span class="vital-value">${vital.temperature}°F</span>
+                                    </div>` : ''}
+                                    ${vital.oxygenSaturation ? `
+                                    <div class="vital-item">
+                                        <span class="vital-label">O2 Saturation</span>
+                                        <span class="vital-value">${vital.oxygenSaturation}%</span>
+                                    </div>` : ''}
+                                    ${vital.weight ? `
+                                    <div class="vital-item">
+                                        <span class="vital-label">Weight</span>
+                                        <span class="vital-value">${vital.weight} kg</span>
+                                    </div>` : ''}
+                                </div>
+                                ${vital.notes ? `<p style="margin-top: 15px;"><strong>Notes:</strong> ${vital.notes}</p>` : ''}
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    vitalsDisplay.innerHTML = html;
+                } else {
+                    vitalsDisplay.innerHTML = `<div class="error">${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error loading vitals:', error);
+                vitalsDisplay.innerHTML = '<div class="error">Failed to load vitals</div>';
+            }
+        }
+
+        // Handle Vitals Form Submission
+        document.getElementById('vitalsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                patientId: document.getElementById('patientId').value,
+                bloodPressureSystolic: parseInt(document.getElementById('systolic').value),
+                bloodPressureDiastolic: parseInt(document.getElementById('diastolic').value),
+                heartRate: parseInt(document.getElementById('heartRate').value),
+                temperature: document.getElementById('temperature').value ? parseFloat(document.getElementById('temperature').value) : null,
+                respiratoryRate: document.getElementById('respiratoryRate').value ? parseInt(document.getElementById('respiratoryRate').value) : null,
+                oxygenSaturation: document.getElementById('oxygenSaturation').value ? parseInt(document.getElementById('oxygenSaturation').value) : null,
+                weight: document.getElementById('weight').value ? parseFloat(document.getElementById('weight').value) : null,
+                notes: document.getElementById('notes').value
+            };
+            
+            try {
+                const response = await fetchWithAuth('/vitals', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ Vitals recorded successfully!');
+                    document.getElementById('vitalsForm').reset();
+                    hideRecordVitals();
+                } else {
+                    alert(`❌ Failed to record vitals: ${data.message}`);
+                }
+            } catch (error) {
+                console.error('Error recording vitals:', error);
+                alert('Failed to record vitals. Please try again.');
+            }
+        });
+
+        function showMedicalRecordsView() {
+            document.querySelector('.dashboard-grid').style.display = 'none';
+            const dataDisplay = document.getElementById('dataDisplay');
+            document.getElementById('recordVitalsSection').style.display = 'none';
+            
+            dataDisplay.innerHTML = `
+                <h2>View Medical Records</h2>
+                <div class="form-container">
+                    <div class="form-group">
+                        <label for="recordsPatientId">Enter Patient ID</label>
+                        <input type="text" id="recordsPatientId" placeholder="Patient ID">
+                        <button class="btn-primary" onclick="loadMedicalRecords()">Load Records</button>
+                    </div>
+                </div>
+                <div id="recordsDisplay"></div>
+            `;
+        }
+
+        async function loadMedicalRecords() {
+            const patientId = document.getElementById('recordsPatientId').value;
+            const recordsDisplay = document.getElementById('recordsDisplay');
+            
+            if (!patientId) {
+                alert('Please enter patient ID');
+                return;
+            }
+            
+            recordsDisplay.innerHTML = '<div class="loading">Loading medical records...</div>';
+            
+            try {
+                const response = await fetchWithAuth(`/medical-records/patient/${patientId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '<div class="records-list">';
+                    
+                    data.data.forEach(record => {
+                        html += `
+                            <div class="record-card">
+                                <h3>${record.recordType}</h3>
+                                <p><strong>Doctor:</strong> ${record.doctor.name}</p>
+                                <p><strong>Date:</strong> ${new Date(record.createdAt).toLocaleDateString()}</p>
+                                <div class="record-details">
+                                    <p><strong>Diagnosis:</strong> ${record.data.diagnosis || 'N/A'}</p>
+                                    <p><strong>Symptoms:</strong> ${record.data.symptoms || 'N/A'}</p>
+                                    <p><strong>Treatment:</strong> ${record.data.treatment || 'N/A'}</p>
+                                    <p><strong>Notes:</strong> ${record.data.notes || 'N/A'}</p>
+                                </div>
+                                <span class="decryption-badge">🔓 Decrypted from AES</span>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    recordsDisplay.innerHTML = html;
+                } else {
+                    recordsDisplay.innerHTML = `<div class="error">${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error loading medical records:', error);
+                recordsDisplay.innerHTML = '<div class="error">Failed to load medical records</div>';
+            }
+        }
+
+        // Initialize navigation on page load
+        initNavigation();
+    </script>
+</body>
+</html>
