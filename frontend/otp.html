@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification - Health & Fitness Vault</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-card">
+            <div class="header">
+                <h1>🏥 Health & Fitness Vault</h1>
+                <p>Multi-Factor Authentication</p>
+                <div class="security-badge">🔐 NIST SP 800-63-2 MFA</div>
+            </div>
+
+            <div class="auth-form">
+                <h2>Verify OTP</h2>
+                <p class="subtitle">Step 2: Multi-Factor Authentication</p>
+
+                <div class="otp-info">
+                    <div class="icon">📧</div>
+                    <p>We've sent a 6-digit OTP to your registered email.</p>
+                    <p><strong>Check your console for demo OTP</strong></p>
+                </div>
+
+                <form id="otpForm">
+                    <div class="otp-inputs">
+                        <input type="text" class="otp-input" maxlength="1" id="otp1" />
+                        <input type="text" class="otp-input" maxlength="1" id="otp2" />
+                        <input type="text" class="otp-input" maxlength="1" id="otp3" />
+                        <input type="text" class="otp-input" maxlength="1" id="otp4" />
+                        <input type="text" class="otp-input" maxlength="1" id="otp5" />
+                        <input type="text" class="otp-input" maxlength="1" id="otp6" />
+                    </div>
+
+                    <button type="submit" class="btn-primary">Verify OTP</button>
+                    <button type="button" class="btn-secondary" id="resendOTP">Resend OTP</button>
+                </form>
+
+                <div class="auth-links">
+                    <p><a href="login.html">← Back to Login</a></p>
+                </div>
+            </div>
+
+            <div class="security-info-box">
+                <h4>MFA Security</h4>
+                <ul>
+                    <li>✓ 6-digit random OTP</li>
+                    <li>✓ 5-minute expiration</li>
+                    <li>✓ JWT session after verification</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const username = sessionStorage.getItem('tempUsername');
+        
+        if (!username) {
+            window.location.href = 'login.html';
+        }
+
+        // Auto-focus next input
+        const inputs = document.querySelectorAll('.otp-input');
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', () => {
+                if (input.value.length === 1 && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && input.value === '' && index > 0) {
+                    inputs[index - 1].focus();
+                }
+            });
+        });
+
+        document.getElementById('otpForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const otp = Array.from(inputs).map(input => input.value).join('');
+            
+            if (otp.length !== 6) {
+                alert('Please enter complete OTP');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/verify-otp`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, otp })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    localStorage.setItem('token', data.data.token);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    sessionStorage.removeItem('tempUsername');
+                    
+                    const role = data.data.user.role;
+                    window.location.href = `${role}.html`;
+                } else {
+                    alert(`OTP verification failed: ${data.message}`);
+                }
+            } catch (error) {
+                console.error('OTP verification error:', error);
+                alert('OTP verification failed. Please try again.');
+            }
+        });
+
+        document.getElementById('resendOTP').addEventListener('click', async () => {
+            try {
+                const response = await fetch(`${API_URL}/auth/resend-otp`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`New OTP sent! Demo OTP: ${data.data._demoOTP}`);
+                    inputs.forEach(input => input.value = '');
+                    inputs[0].focus();
+                } else {
+                    alert(`Failed to resend OTP: ${data.message}`);
+                }
+            } catch (error) {
+                console.error('Resend OTP error:', error);
+                alert('Failed to resend OTP. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html>
