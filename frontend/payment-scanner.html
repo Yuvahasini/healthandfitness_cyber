@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy - QR Code Scanner</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .scanner-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .scanner-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .scan-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .prescription-details {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .verification-status {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .verification-status.valid {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #2e7d32;
+        }
+
+        .verification-status.invalid {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #c62828;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="scanner-container">
+            <div class="header" style="text-align: center; margin-bottom: 40px;">
+                <h1>🏥 Pharmacy Verification System</h1>
+                <p>Scan prescription QR code to verify authenticity</p>
+                <div class="security-badge">Secure Prescription Verification</div>
+            </div>
+
+            <div class="scanner-box">
+                <div class="scan-icon">📱</div>
+                <h2>Scan Prescription QR Code</h2>
+                <p style="color: #666; margin: 20px 0;">
+                    Enter the prescription ID from the QR code or paste the QR data
+                </p>
+
+                <!-- Manual Input Method -->
+                <div style="margin: 30px 0;">
+                    <div class="form-group">
+                        <label for="prescriptionId" style="text-align: left;">Prescription ID</label>
+                        <input type="text" id="prescriptionId" 
+                               placeholder="Enter prescription ID (e.g., 507f1f77bcf86cd799439011)">
+                        <small class="security-info">Found in the QR code data</small>
+                    </div>
+
+                    <button class="btn-primary" onclick="verifyPrescription()">
+                        Verify Prescription
+                    </button>
+
+                    <div style="margin: 20px 0;">
+                        <strong>OR</strong>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="qrData" style="text-align: left;">QR Code Data (Base64)</label>
+                        <textarea id="qrData" rows="4" 
+                                  placeholder="Paste Base64 encoded QR data here..."></textarea>
+                        <small class="security-info">Copy the encoded data from QR scanner</small>
+                    </div>
+
+                    <button class="btn-primary" onclick="verifyFromQRData()">
+                        Verify from QR Data
+                    </button>
+                </div>
+
+                <!-- Results Display -->
+                <div id="verificationResult"></div>
+
+                <!-- Demo Section -->
+                <div style="margin-top: 40px; padding: 20px; background: #fff3e0; border-radius: 8px;">
+                    <h3 style="color: #e65100;">📚 Demo Instructions</h3>
+                    <ol style="text-align: left; color: #666;">
+                        <li>Login as a <strong>Doctor</strong></li>
+                        <li>Create a prescription for a patient</li>
+                        <li>QR code will be generated automatically</li>
+                        <li>Copy the <strong>Prescription ID</strong></li>
+                        <li>Come back to this page and paste it</li>
+                        <li>Click "Verify Prescription" to see the magic! ✨</li>
+                    </ol>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button class="btn-secondary" onclick="window.location.href='login.html'">
+                        ← Back to Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        async function verifyPrescription() {
+            const prescriptionId = document.getElementById('prescriptionId').value.trim();
+            
+            if (!prescriptionId) {
+                alert('Please enter a prescription ID');
+                return;
+            }
+
+            const resultDiv = document.getElementById('verificationResult');
+            resultDiv.innerHTML = '<div class="loading">Verifying prescription...</div>';
+
+            try {
+                const response = await fetchWithAuth('/prescriptions/verify-qr', {
+                    method: 'POST',
+                    body: JSON.stringify({ prescriptionId })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayVerificationResult(data.data);
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="verification-status invalid">
+                            ❌ VERIFICATION FAILED<br>
+                            ${data.message}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Verification error:', error);
+                resultDiv.innerHTML = `
+                    <div class="verification-status invalid">
+                        ❌ ERROR<br>
+                        Failed to verify prescription. Please check the ID and try again.
+                    </div>
+                `;
+            }
+        }
+
+        async function verifyFromQRData() {
+            const qrData = document.getElementById('qrData').value.trim();
+            
+            if (!qrData) {
+                alert('Please paste the QR code data');
+                return;
+            }
+
+            const resultDiv = document.getElementById('verificationResult');
+            resultDiv.innerHTML = '<div class="loading">Decoding QR and verifying...</div>';
+
+            try {
+                const response = await fetchWithAuth('/prescriptions/verify-qr', {
+                    method: 'POST',
+                    body: JSON.stringify({ qrCodeData: qrData })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayVerificationResult(data.data);
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="verification-status invalid">
+                            ❌ VERIFICATION FAILED<br>
+                            ${data.message}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Verification error:', error);
+                resultDiv.innerHTML = `
+                    <div class="verification-status invalid">
+                        ❌ ERROR<br>
+                        Invalid QR code data. Please check and try again.
+                    </div>
+                `;
+            }
+        }
+
+        function displayVerificationResult(data) {
+            const resultDiv = document.getElementById('verificationResult');
+            
+            const statusClass = data.verification.signatureValid ? 'valid' : 'invalid';
+            const statusIcon = data.verification.signatureValid ? '✅' : '❌';
+            const statusText = data.verification.signatureValid ? 'VERIFIED & AUTHENTIC' : 'SIGNATURE INVALID';
+
+            resultDiv.innerHTML = `
+                <div class="verification-status ${statusClass}">
+                    ${statusIcon} ${statusText}
+                </div>
+
+                <div class="prescription-details">
+                    <h3 style="margin-bottom: 15px; color: #667eea;">📋 Prescription Details</h3>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Prescription ID:</span>
+                        <span class="detail-value">${data.prescriptionId}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Patient:</span>
+                        <span class="detail-value">${data.patient.name}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Prescribed by:</span>
+                        <span class="detail-value">Dr. ${data.doctor.name}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Medication:</span>
+                        <span class="detail-value">${data.prescriptionDetails.medication || 'N/A'}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Dosage:</span>
+                        <span class="detail-value">${data.prescriptionDetails.dosage || 'N/A'}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Frequency:</span>
+                        <span class="detail-value">${data.prescriptionDetails.frequency || 'N/A'}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Duration:</span>
+                        <span class="detail-value">${data.prescriptionDetails.duration || 'N/A'}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Instructions:</span>
+                        <span class="detail-value">${data.prescriptionDetails.instructions || 'N/A'}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value" style="text-transform: uppercase; font-weight: bold;">
+                            ${data.status}
+                        </span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Valid Until:</span>
+                        <span class="detail-value">${new Date(data.validUntil).toLocaleDateString()}</span>
+                    </div>
+                </div>
+
+                <div class="security-info-box">
+                    <h4>🔐 Security Verification</h4>
+                    <ul style="text-align: left;">
+                        <li><strong>Encryption:</strong> ${data.security.encrypted ? '✅ Yes (AES-256)' : '❌ No'}</li>
+                        <li><strong>Digital Signature:</strong> ${data.security.digitallySigned ? '✅ Yes' : '❌ No'}</li>
+                        <li><strong>Signature Valid:</strong> ${data.verification.signatureValid ? '✅ Verified' : '❌ Failed'}</li>
+                        <li><strong>QR Code Decoded:</strong> ${data.security.qrDecoded ? '✅ Yes' : '❌ No'}</li>
+                        <li><strong>Signed By:</strong> Dr. ${data.doctor.name}</li>
+                        <li><strong>Signed At:</strong> ${new Date(data.verification.signedAt).toLocaleString()}</li>
+                        <li><strong>Scanned At:</strong> ${new Date(data.qrScannedAt).toLocaleString()}</li>
+                    </ul>
+                </div>
+
+                ${data.verification.signatureValid ? `
+                    <div style="margin-top: 20px; padding: 15px; background: #e8f5e9; border-radius: 6px;">
+                        <strong style="color: #2e7d32;">✅ PRESCRIPTION APPROVED</strong><br>
+                        <span style="font-size: 0.9em;">This prescription is authentic and can be dispensed.</span>
+                    </div>
+                ` : `
+                    <div style="margin-top: 20px; padding: 15px; background: #ffebee; border-radius: 6px;">
+                        <strong style="color: #c62828;">⚠️ WARNING: DO NOT DISPENSE</strong><br>
+                        <span style="font-size: 0.9em;">Digital signature verification failed. This prescription may have been tampered with.</span>
+                    </div>
+                `}
+
+                <button class="btn-secondary" style="margin-top: 20px;" onclick="resetScanner()">
+                    Scan Another Prescription
+                </button>
+            `;
+        }
+
+        function resetScanner() {
+            document.getElementById('prescriptionId').value = '';
+            document.getElementById('qrData').value = '';
+            document.getElementById('verificationResult').innerHTML = '';
+        }
+
+        // Check if user is logged in
+        const token = getToken();
+        if (!token) {
+            // For pharmacy, we might want public access or separate auth
+            // For demo, redirect to login
+            console.log('Not logged in - pharmacy verification');
+        }
+    </script>
+</body>
+</html>
