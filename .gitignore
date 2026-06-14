@@ -1,0 +1,13 @@
+# Ignore Node packages and local environment files
+node_modules/
+**/node_modules/
+.env
+backend/.env
+frontend/.env
+
+# Ignore generated RSA key files and other runtime secrets
+backend/keys/private/
+backend/keys/public/
+
+npm-debug.log*
+.DS_Store
