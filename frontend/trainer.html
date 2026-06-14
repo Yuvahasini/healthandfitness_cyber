@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainer Dashboard - Health & Fitness Vault</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="dashboard">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏥 HFV</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#overview" class="nav-link active" data-section="overview">Overview</a></li>
+                <li><a href="#create-plan" class="nav-link" data-section="create-plan">Create Workout Plan</a></li>
+                <li><a href="#my-plans" class="nav-link" data-section="my-plans">My Plans</a></li>
+                <li><a href="#client-vitals" class="nav-link" data-section="client-vitals">Client Vitals</a></li>
+            </ul>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </nav>
+
+        <main class="main-content">
+            <header class="dashboard-header">
+                <h1>Fitness Trainer Dashboard</h1>
+                <div class="user-info">
+                    <span id="userName">Loading...</span>
+                    <span class="role-badge trainer">Trainer</span>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <div class="security-banner">
+                    <h3>🔒 RBAC Access Level: CREATE/UPDATE Workout Plans, READ Vitals</h3>
+                    <p>You can create fitness programs and monitor client vitals for safe training.</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card" style="opacity: 0.4; cursor: not-allowed;">
+                        <div class="card-icon">📋</div>
+                        <h3>Medical Records</h3>
+                        <p>No access to medical data</p>
+                        <span class="access-badge denied">ACCESS DENIED</span>
+                        <button class="btn-card" disabled>No Access</button>
+                    </div>
+
+                    <div class="dashboard-card" style="opacity: 0.4; cursor: not-allowed;">
+                        <div class="card-icon">💊</div>
+                        <h3>Prescriptions</h3>
+                        <p>No access to prescriptions</p>
+                        <span class="access-badge denied">ACCESS DENIED</span>
+                        <button class="btn-card" disabled>No Access</button>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-icon">❤️</div>
+                        <h3>Client Vitals</h3>
+                        <p>Monitor client health metrics</p>
+                        <span class="access-badge read">READ ACCESS</span>
+                        <button class="btn-card" onclick="showVitalsView()">View Vitals</button>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-icon">💪</div>
+                        <h3>Workout Plans</h3>
+                        <p>Create personalized fitness programs</p>
+                        <span class="access-badge write">CREATE/UPDATE</span>
+                        <span class="security-badge encryption">AES Encrypted</span>
+                        <button class="btn-card" onclick="showCreateWorkoutPlan()">Create Plan</button>
+                    </div>
+                </div>
+
+                <!-- Create Workout Plan Form -->
+                <div class="data-section" id="createWorkoutPlan" style="display: none;">
+                    <h2>Create Workout Plan</h2>
+                    <div class="form-container">
+                        <form id="workoutPlanForm">
+                            <div class="form-group">
+                                <label for="clientId">Client ID</label>
+                                <input type="text" id="clientId" required placeholder="Enter client/patient ID">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="planName">Plan Name</label>
+                                <input type="text" id="planName" required placeholder="e.g., 8-Week Strength Training Program">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="duration">Duration</label>
+                                <input type="text" id="duration" required placeholder="e.g., 8 weeks, 3 months">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="workoutDetails">Workout Details</label>
+                                <textarea id="workoutDetails" rows="10" required placeholder="Enter detailed workout plan...
+
+Example:
+Week 1-2: Foundation Phase
+Monday: Chest & Triceps
+- Bench Press 3x10
+- Incline Dumbbell Press 3x12
+- Cable Flyes 3x15
+- Tricep Dips 3x10
+- Overhead Extension 3x12
+
+Wednesday: Back & Biceps
+..."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="goals">Fitness Goals</label>
+                                <textarea id="goals" rows="3" placeholder="Client's fitness goals and objectives"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="planNotes">Additional Notes</label>
+                                <textarea id="planNotes" rows="3" placeholder="Dietary recommendations, rest days, precautions, etc."></textarea>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="form-group">
+                                    <label for="startsOn">Start Date</label>
+                                    <input type="date" id="startsOn">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="endsOn">End Date</label>
+                                    <input type="date" id="endsOn">
+                                </div>
+                            </div>
+
+                            <div class="security-info-box">
+                                <h4>🔐 Security Implementation</h4>
+                                <ul>
+                                    <li>✓ Workout plan encrypted with AES-256</li>
+                                    <li>✓ AES key encrypted with RSA</li>
+                                    <li>✓ Client privacy protected</li>
+                                    <li>✓ No access to medical data (HIPAA compliant)</li>
+                                </ul>
+                            </div>
+
+                            <button type="submit" class="btn-primary">Create & Encrypt Plan</button>
+                            <button type="button" class="btn-secondary" onclick="hideCreateWorkoutPlan()">Cancel</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Data Display Section -->
+                <div class="data-section" id="dataDisplay">
+                    <!-- Data will be displayed here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        checkAuth('trainer');
+        
+        const user = JSON.parse(localStorage.getItem('user'));
+        document.getElementById('userName').textContent = user.name;
+
+        // Navigation functionality
+        function initNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Get the section from data attribute
+                    const section = this.getAttribute('data-section');
+                    
+                    // Handle navigation
+                    switch(section) {
+                        case 'overview':
+                            showOverview();
+                            break;
+                        case 'create-plan':
+                            showCreateWorkoutPlan();
+                            break;
+                        case 'my-plans':
+                            showMyPlans();
+                            break;
+                        case 'client-vitals':
+                            showVitalsView();
+                            break;
+                    }
+                });
+            });
+        }
+
+        function showOverview() {
+            document.getElementById('createWorkoutPlan').style.display = 'none';
+            document.getElementById('dataDisplay').innerHTML = '';
+            document.querySelector('.dashboard-grid').style.display = 'grid';
+        }
+
+        function showCreateWorkoutPlan() {
+            document.querySelector('.dashboard-grid').style.display = 'none';
+            document.getElementById('createWorkoutPlan').style.display = 'block';
+            document.getElementById('dataDisplay').innerHTML = '';
+        }
+
+        function hideCreateWorkoutPlan() {
+            document.getElementById('createWorkoutPlan').style.display = 'none';
+            document.querySelector('.dashboard-grid').style.display = 'grid';
+        }
+
+        // Handle Workout Plan Form Submission
+        document.getElementById('workoutPlanForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                patientId: document.getElementById('clientId').value,
+                planName: document.getElementById('planName').value,
+                duration: document.getElementById('duration').value,
+                workoutDetails: document.getElementById('workoutDetails').value,
+                goals: document.getElementById('goals').value,
+                notes: document.getElementById('planNotes').value,
+                startsOn: document.getElementById('startsOn').value || null,
+                endsOn: document.getElementById('endsOn').value || null
+            };
+            
+            try {
+                const response = await fetchWithAuth('/workout-plans', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ Workout plan created and encrypted successfully!');
+                    document.getElementById('workoutPlanForm').reset();
+                    hideCreateWorkoutPlan();
+                } else {
+                    alert(`❌ Failed to create workout plan: ${data.message}`);
+                }
+            } catch (error) {
+                console.error('Error creating workout plan:', error);
+                alert('Failed to create workout plan. Please try again.');
+            }
+        });
+
+        function showVitalsView() {
+            document.querySelector('.dashboard-grid').style.display = 'none';
+            const dataDisplay = document.getElementById('dataDisplay');
+            document.getElementById('createWorkoutPlan').style.display = 'none';
+            
+            dataDisplay.innerHTML = `
+                <h2>View Client Vitals</h2>
+                <div class="form-container">
+                    <div class="form-group">
+                        <label for="vitalsClientId">Enter Client ID</label>
+                        <input type="text" id="vitalsClientId" placeholder="Client ID">
+                        <button class="btn-primary" onclick="loadClientVitals()">Load Vitals</button>
+                    </div>
+                </div>
+                <div id="vitalsDisplay"></div>
+            `;
+        }
+
+        async function loadClientVitals() {
+            const clientId = document.getElementById('vitalsClientId').value;
+            const vitalsDisplay = document.getElementById('vitalsDisplay');
+            
+            if (!clientId) {
+                alert('Please enter client ID');
+                return;
+            }
+            
+            vitalsDisplay.innerHTML = '<div class="loading">Loading vitals...</div>';
+            
+            try {
+                const response = await fetchWithAuth(`/vitals/patient/${clientId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '<div class="info-box" style="background: #fff3e0; padding: 15px; border-radius: 6px; margin-bottom: 20px;">';
+                    html += '<strong>ℹ️ Trainer Access to Vitals</strong><br>';
+                    html += 'You can view client vitals to ensure safe training intensity and monitor health status.';
+                    html += '</div>';
+                    
+                    html += '<div class="records-list">';
+                    
+                    data.data.forEach(vital => {
+                        html += `
+                            <div class="record-card">
+                                <h3>Vital Signs Record</h3>
+                                <p><strong>Recorded:</strong> ${new Date(vital.recordedAt).toLocaleString()}</p>
+                                <p><strong>Recorded by:</strong> ${vital.nurseId ? vital.nurseId.name : 'Self-recorded'}</p>
+                                <div class="vitals-grid">
+                                    <div class="vital-item">
+                                        <span class="vital-label">Blood Pressure</span>
+                                        <span class="vital-value">${vital.bloodPressure.systolic}/${vital.bloodPressure.diastolic} mmHg</span>
+                                    </div>
+                                    <div class="vital-item">
+                                        <span class="vital-label">Heart Rate</span>
+                                        <span class="vital-value">${vital.heartRate} bpm</span>
+                                    </div>
+                                    ${vital.temperature ? `
+                                    <div class="vital-item">
+                                        <span class="vital-label">Temperature</span>
+                                        <span class="vital-value">${vital.temperature}°F</span>
+                                    </div>` : ''}
+                                    ${vital.oxygenSaturation ? `
+                                    <div class="vital-item">
+                                        <span class="vital-label">O2 Saturation</span>
+                                        <span class="vital-value">${vital.oxygenSaturation}%</span>
+                                    </div>` : ''}
+                                    ${vital.weight ? `
+                                    <div class="vital-item">
+                                        <span class="vital-label">Weight</span>
+                                        <span class="vital-value">${vital.weight} kg</span>
+                                    </div>` : ''}
+                                </div>
+                                ${vital.notes ? `<p style="margin-top: 15px;"><strong>Notes:</strong> ${vital.notes}</p>` : ''}
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    vitalsDisplay.innerHTML = html;
+                } else {
+                    vitalsDisplay.innerHTML = `<div class="error">${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error loading vitals:', error);
+                vitalsDisplay.innerHTML = '<div class="error">Failed to load vitals</div>';
+            }
+        }
+
+        // Show my workout plans
+        function showMyPlans() {
+            document.querySelector('.dashboard-grid').style.display = 'none';
+            const dataDisplay = document.getElementById('dataDisplay');
+            document.getElementById('createWorkoutPlan').style.display = 'none';
+            
+            dataDisplay.innerHTML = `
+                <h2>View Workout Plans</h2>
+                <div class="form-container">
+                    <div class="form-group">
+                        <label for="plansClientId">Enter Client ID</label>
+                        <input type="text" id="plansClientId" placeholder="Client ID">
+                        <button class="btn-primary" onclick="loadWorkoutPlans()">Load Plans</button>
+                    </div>
+                </div>
+                <div id="plansDisplay"></div>
+            `;
+        }
+
+        async function loadWorkoutPlans() {
+            const clientId = document.getElementById('plansClientId').value;
+            const plansDisplay = document.getElementById('plansDisplay');
+            
+            if (!clientId) {
+                alert('Please enter client ID');
+                return;
+            }
+            
+            plansDisplay.innerHTML = '<div class="loading">Loading workout plans...</div>';
+            
+            try {
+                const response = await fetchWithAuth(`/workout-plans/patient/${clientId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '<div class="records-list">';
+                    
+                    data.data.forEach(plan => {
+                        html += `
+                            <div class="record-card">
+                                <h3>${plan.planName}</h3>
+                                <p><strong>Duration:</strong> ${plan.duration || 'N/A'}</p>
+                                <p><strong>Status:</strong> <span style="text-transform: capitalize; font-weight: 600;">${plan.status}</span></p>
+                                ${plan.startsOn ? `<p><strong>Starts:</strong> ${new Date(plan.startsOn).toLocaleDateString()}</p>` : ''}
+                                ${plan.endsOn ? `<p><strong>Ends:</strong> ${new Date(plan.endsOn).toLocaleDateString()}</p>` : ''}
+                                <div class="record-details">
+                                    <p><strong>Workout Details:</strong></p>
+                                    <pre style="white-space: pre-wrap; font-family: inherit; background: #f5f5f5; padding: 15px; border-radius: 6px;">${plan.data.workoutDetails || 'N/A'}</pre>
+                                    ${plan.data.goals ? `<p><strong>Goals:</strong> ${plan.data.goals}</p>` : ''}
+                                    ${plan.data.notes ? `<p><strong>Notes:</strong> ${plan.data.notes}</p>` : ''}
+                                </div>
+                                <span class="decryption-badge">🔓 Decrypted from AES</span>
+                                <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                                    Created: ${new Date(plan.createdAt).toLocaleDateString()}
+                                </p>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    plansDisplay.innerHTML = html;
+                } else {
+                    plansDisplay.innerHTML = `<div class="error">${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error loading workout plans:', error);
+                plansDisplay.innerHTML = '<div class="error">Failed to load workout plans</div>';
+            }
+        }
+
+        // Set default dates
+        const today = new Date();
+        document.getElementById('startsOn').value = today.toISOString().split('T')[0];
+        
+        const endDate = new Date(today);
+        endDate.setDate(endDate.getDate() + 56); // 8 weeks default
+        document.getElementById('endsOn').value = endDate.toISOString().split('T')[0];
+
+        // Initialize navigation on page load
+        initNavigation();
+    </script>
+</body>
+</html>
