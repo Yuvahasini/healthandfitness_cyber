@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - Health & Fitness Vault</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="dashboard">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏥 HFV</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#overview" class="nav-link active" data-section="overview">Overview</a></li>
+                <li><a href="#medical-records" class="nav-link" data-section="medical-records">Medical Records</a></li>
+                <li><a href="#prescriptions" class="nav-link" data-section="prescriptions">Prescriptions</a></li>
+                <li><a href="#vitals" class="nav-link" data-section="vitals">Patient Vitals</a></li>
+                <li><a href="#patients" class="nav-link" data-section="patients">My Patients</a></li>
+            </ul>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </nav>
+
+        <main class="main-content">
+            <header class="dashboard-header">
+                <h1>Doctor Dashboard</h1>
+                <div class="user-info">
+                    <span id="userName">Loading...</span>
+                    <span class="role-badge doctor">Doctor</span>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <div class="security-banner">
+                    <h3>🔒 RBAC Access Level: CREATE/UPDATE Medical Records & Prescriptions</h3>
+                    <p>You can create and update medical records and prescriptions with digital signatures.</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-icon">📋</div>
+                        <h3>Medical Records</h3>
+                        <p>Create & update patient records</p>
+                        <span class="access-badge write">CREATE/UPDATE</span>
+                        <span class="security-badge encryption">AES Encrypted</span>
+                        <button class="btn-card" onclick="showCreateMedicalRecord()">Create Record</button>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-icon">💊</div>
+                        <h3>Prescriptions</h3>
+                        <p>Write & sign prescriptions</p>
+                        <span class="access-badge write">CREATE/UPDATE</span>
+                        <span class="security-badge signature">Digital Signature</span>
+                        <button class="btn-card" onclick="showCreatePrescription()">Create Prescription</button>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-icon">❤️</div>
+                        <h3>Patient Vitals</h3>
+                        <p>View patient vital signs</p>
+                        <span class="access-badge read">READ ACCESS</span>
+                        <button class="btn-card" onclick="showVitalsView()">View Vitals</button>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-icon">💪</div>
+                        <h3>Workout Plans</h3>
+                        <p>View fitness plans</p>
+                        <span class="access-badge read">READ ACCESS</span>
+                        <button class="btn-card" onclick="showWorkoutPlans()">View Plans</button>
+                    </div>
+                </div>
+
+                <!-- Create Medical Record Form -->
+                <div class="data-section" id="createMedicalRecord" style="display: none;">
+                    <h2>Create Medical Record</h2>
+                    <div class="form-container">
+                        <form id="medicalRecordForm">
+                            <div class="form-group">
+                                <label for="patientId">Patient ID</label>
+                                <input type="text" id="patientId" required placeholder="Enter patient ID">
+                                <small class="security-info">You can get this from patient list</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="recordType">Record Type</label>
+                                <select id="recordType" required>
+                                    <option value="diagnosis">Diagnosis</option>
+                                    <option value="lab_result">Lab Result</option>
+                                    <option value="imaging">Imaging</option>
+                                    <option value="general">General</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="diagnosis">Diagnosis</label>
+                                <textarea id="diagnosis" rows="3" placeholder="Enter diagnosis"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="symptoms">Symptoms</label>
+                                <textarea id="symptoms" rows="3" placeholder="Enter symptoms"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="treatment">Treatment Plan</label>
+                                <textarea id="treatment" rows="3" placeholder="Enter treatment plan"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="notes">Additional Notes</label>
+                                <textarea id="notes" rows="3" placeholder="Additional notes"></textarea>
+                            </div>
+
+                            <div class="security-info-box">
+                                <h4>🔐 Security Implementation</h4>
+                                <ul>
+                                    <li>✓ Data encrypted with AES-256</li>
+                                    <li>✓ AES key encrypted with RSA</li>
+                                    <li>✓ Stored securely in database</li>
+                                </ul>
+                            </div>
+
+                            <button type="submit" class="btn-primary">Create & Encrypt Record</button>
+                            <button type="button" class="btn-secondary" onclick="hideCreateMedicalRecord()">Cancel</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Create Prescription Form -->
+                <div class="data-section" id="createPrescription" style="display: none;">
+                    <h2>Create Prescription</h2>
+                    <div class="form-container">
+                        <form id="prescriptionForm">
+                            <div class="form-group">
+                                <label for="prescPatientId">Patient ID</label>
+                                <input type="text" id="prescPatientId" required placeholder="Enter patient ID">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="medication">Medication Name</label>
+                                <input type="text" id="medication" required placeholder="e.g., Amoxicillin">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="dosage">Dosage</label>
+                                <input type="text" id="dosage" required placeholder="e.g., 500mg">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="frequency">Frequency</label>
+                                <input type="text" id="frequency" required placeholder="e.g., Three times daily">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="duration">Duration</label>
+                                <input type="text" id="duration" required placeholder="e.g., 7 days">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="instructions">Instructions</label>
+                                <textarea id="instructions" rows="3" placeholder="Special instructions for patient"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="validUntil">Valid Until</label>
+                                <input type="date" id="validUntil" required>
+                            </div>
+
+                            <div class="security-info-box">
+                                <h4>✍️ Digital Signature Process</h4>
+                                <ul>
+                                    <li>1. Prescription data encrypted with AES</li>
+                                    <li>2. SHA-256 hash generated from content</li>
+                                    <li>3. Hash signed with your private RSA key</li>
+                                    <li>4. Signature stored for verification</li>
+                                    <li>5. Patients can verify authenticity</li>
+                                </ul>
+                            </div>
+
+                            <button type="submit" class="btn-primary">Create & Sign Prescription</button>
+                            <button type="button" class="btn-secondary" onclick="hideCreatePrescription()">Cancel</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Data Display Section -->
+                <div class="data-section" id="dataDisplay">
+                    <!-- Data will be displayed here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        checkAuth('doctor');
+        
+        const user = JSON.parse(localStorage.getItem('user'));
+        document.getElementById('userName').textContent = user.name;
+
+        // Navigation functionality
+        function initNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Get the section from data attribute
+                    const section = this.getAttribute('data-section');
+                    
+                    // Handle navigation
+                    switch(section) {
+                        case 'overview':
+                            showOverview();
+                            break;
+                        case 'medical-records':
+                            showCreateMedicalRecord();
+                            break;
+                        case 'prescriptions':
+                            showCreatePrescription();
+                            break;
+                        case 'vitals':
+                            showVitalsView();
+                            break;
+                        case 'patients':
+                            showWorkoutPlans();
+                            break;
+                    }
+                });
+            });
+        }
+
+        function showOverview() {
+            document.getElementById('createMedicalRecord').style.display = 'none';
+            document.getElementById('createPrescription').style.display = 'none';
+            document.getElementById('dataDisplay').innerHTML = '';
+            document.querySelector('.dashboard-grid').style.display = 'grid';
+        }
+
+        // Show Create Medical Record Form
+        function showCreateMedicalRecord() {
+            document.querySelector('.dashboard-grid').style.display = 'none';
+            document.getElementById('createMedicalRecord').style.display = 'block';
+            document.getElementById('createPrescription').style.display = 'none';
+            document.getElementById('dataDisplay').innerHTML = '';
+        }
+
+        function hideCreateMedicalRecord() {
+            document.getElementById('createMedicalRecord').style.display = 'none';
+            document.querySelector('.dashboard-grid').style.display = 'grid';
+        }
+
+        // Show Create Prescription Form
+        function showCreatePrescription() {
+            document.querySelector('.dashboard-grid').style.display = 'none';
+            document.getElementById('createPrescription').style.display = 'block';
+            document.getElementById('createMedicalRecord').style.display = 'none';
+            document.getElementById('dataDisplay').innerHTML = '';
+        }
+
+        function hideCreatePrescription() {
+            document.getElementById('createPrescription').style.display = 'none';
+            document.querySelector('.dashboard-grid').style.display = 'grid';
+        }
+
+        // Handle Medical Record Form Submission
+        document.getElementById('medicalRecordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                patientId: document.getElementById('patientId').value,
+                recordType: document.getElementById('recordType').value,
+                diagnosis: document.getElementById('diagnosis').value,
+                symptoms: document.getElementById('symptoms').value,
+                treatment: document.getElementById('treatment').value,
+                notes: document.getElementById('notes').value
+            };
+            
+            try {
+                const response = await fetchWithAuth('/medical-records', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ Medical record created and encrypted successfully!');
+                    document.getElementById('medicalRecordForm').reset();
+                    hideCreateMedicalRecord();
+                } else {
+                    alert(`❌ Failed to create record: ${data.message}`);
+                }
+            } catch (error) {
+                console.error('Error creating medical record:', error);
+                alert('Failed to create medical record. Please try again.');
+            }
+        });
+
+        // Handle Prescription Form Submission
+        document.getElementById('prescriptionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                patientId: document.getElementById('prescPatientId').value,
+                medication: document.getElementById('medication').value,
+                dosage: document.getElementById('dosage').value,
+                frequency: document.getElementById('frequency').value,
+                duration: document.getElementById('duration').value,
+                instructions: document.getElementById('instructions').value,
+                validUntil: document.getElementById('validUntil').value
+            };
+            
+            try {
+                const response = await fetchWithAuth('/prescriptions', {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`✅ Prescription created and digitally signed successfully!
+
+Prescription ID: ${data.data.prescriptionId}
+
+🔐 Security Features Applied:
+• Data encrypted with AES-256
+• Digital signature created with RSA
+• QR code generated for pharmacy verification
+• Patient can access QR code in their dashboard
+
+The patient can now view the QR code in their prescriptions.`);
+                    
+                    document.getElementById('prescriptionForm').reset();
+                    hideCreatePrescription();
+                } else {
+                    alert(`❌ Failed to create prescription: ${data.message}`);
+                }
+            } catch (error) {
+                console.error('Error creating prescription:', error);
+                alert('Failed to create prescription. Please try again.');
+            }
+        });
+
+        function showVitalsView() {
+            document.querySelector('.dashboard-grid').style.display = 'none';
+            const dataDisplay = document.getElementById('dataDisplay');
+            document.getElementById('createMedicalRecord').style.display = 'none';
+            document.getElementById('createPrescription').style.display = 'none';
+            
+            dataDisplay.innerHTML = `
+                <h2>View Patient Vitals</h2>
+                <div class="form-container">
+                    <div class="form-group">
+                        <label for="vitalsPatientId">Enter Patient ID</label>
+                        <input type="text" id="vitalsPatientId" placeholder="Patient ID">
+                        <button class="btn-primary" onclick="loadPatientVitals()">Load Vitals</button>
+                    </div>
+                </div>
+                <div id="vitalsDisplay"></div>
+            `;
+        }
+
+        async function loadPatientVitals() {
+            const patientId = document.getElementById('vitalsPatientId').value;
+            const vitalsDisplay = document.getElementById('vitalsDisplay');
+            
+            if (!patientId) {
+                alert('Please enter patient ID');
+                return;
+            }
+            
+            vitalsDisplay.innerHTML = '<div class="loading">Loading vitals...</div>';
+            
+            try {
+                const response = await fetchWithAuth(`/vitals/patient/${patientId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '<div class="records-list">';
+                    
+                    data.data.forEach(vital => {
+                        html += `
+                            <div class="record-card">
+                                <h3>Vital Signs</h3>
+                                <p><strong>Recorded:</strong> ${new Date(vital.recordedAt).toLocaleString()}</p>
+                                <p><strong>Recorded by:</strong> ${vital.nurseId ? vital.nurseId.name : 'N/A'}</p>
+                                <div class="vitals-grid">
+                                    <div class="vital-item">
+                                        <span class="vital-label">Blood Pressure</span>
+                                        <span class="vital-value">${vital.bloodPressure.systolic}/${vital.bloodPressure.diastolic}</span>
+                                    </div>
+                                    <div class="vital-item">
+                                        <span class="vital-label">Heart Rate</span>
+                                        <span class="vital-value">${vital.heartRate} bpm</span>
+                                    </div>
+                                    ${vital.temperature ? `
+                                    <div class="vital-item">
+                                        <span class="vital-label">Temperature</span>
+                                        <span class="vital-value">${vital.temperature}°F</span>
+                                    </div>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    vitalsDisplay.innerHTML = html;
+                } else {
+                    vitalsDisplay.innerHTML = `<div class="error">${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error loading vitals:', error);
+                vitalsDisplay.innerHTML = '<div class="error">Failed to load vitals</div>';
+            }
+        }
+
+        function showWorkoutPlans() {
+            document.querySelector('.dashboard-grid').style.display = 'none';
+            const dataDisplay = document.getElementById('dataDisplay');
+            document.getElementById('createMedicalRecord').style.display = 'none';
+            document.getElementById('createPrescription').style.display = 'none';
+            
+            dataDisplay.innerHTML = `
+                <h2>View Workout Plans</h2>
+                <div class="form-container">
+                    <div class="form-group">
+                        <label for="workoutPatientId">Enter Patient ID</label>
+                        <input type="text" id="workoutPatientId" placeholder="Patient ID">
+                        <button class="btn-primary" onclick="loadWorkoutPlans()">Load Plans</button>
+                    </div>
+                </div>
+                <div id="workoutDisplay"></div>
+            `;
+        }
+
+        async function loadWorkoutPlans() {
+            const patientId = document.getElementById('workoutPatientId').value;
+            const workoutDisplay = document.getElementById('workoutDisplay');
+            
+            if (!patientId) {
+                alert('Please enter patient ID');
+                return;
+            }
+            
+            workoutDisplay.innerHTML = '<div class="loading">Loading workout plans...</div>';
+            
+            try {
+                const response = await fetchWithAuth(`/workout-plans/patient/${patientId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '<div class="records-list">';
+                    
+                    data.data.forEach(plan => {
+                        html += `
+                            <div class="record-card">
+                                <h3>${plan.planName}</h3>
+                                <p><strong>Trainer:</strong> ${plan.trainer.name}</p>
+                                <p><strong>Duration:</strong> ${plan.duration || 'N/A'}</p>
+                                <p><strong>Status:</strong> ${plan.status}</p>
+                                <div class="record-details">
+                                    <pre>${plan.data.workoutDetails || 'N/A'}</pre>
+                                </div>
+                                <span class="decryption-badge">🔓 Decrypted</span>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    workoutDisplay.innerHTML = html;
+                } else {
+                    workoutDisplay.innerHTML = `<div class="error">${data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Error loading workout plans:', error);
+                workoutDisplay.innerHTML = '<div class="error">Failed to load workout plans</div>';
+            }
+        }
+
+        // Set default valid until date (30 days from now)
+        const today = new Date();
+        const validUntilDate = new Date(today.setDate(today.getDate() + 30));
+        document.getElementById('validUntil').value = validUntilDate.toISOString().split('T')[0];
+
+        // Initialize navigation on page load
+        initNavigation();
+    </script>
+</body>
+</html>
